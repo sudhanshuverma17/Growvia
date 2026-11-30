@@ -101,7 +101,6 @@ Host: https://honesvia.com
 const targets = [
   path.join(rootDir, "frontend/public"),
   path.join(rootDir, "backend/public"),
-  path.join(rootDir, "public"),
 ];
 
 for (const dir of targets) {

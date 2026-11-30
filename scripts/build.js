@@ -1,33 +1,31 @@
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 
-console.log("🚀 [Honesvia Build]: Compiling frontend with Vite into backend/public...");
+console.log("🚀 [Growvia Build]: Compiling frontend with Vite into backend/public...");
 execSync("npm --prefix frontend run build", { stdio: "inherit" });
 
-console.log("🔍 [Honesvia Build]: Generating production sitemap.xml and robots.txt...");
+console.log("🔍 [Growvia Build]: Generating production sitemap.xml and robots.txt...");
 execSync("node scripts/generateSeoFiles.js", { stdio: "inherit" });
 
-console.log("🎨 [Honesvia Build]: Generating production favicons and shortcut tiles...");
-try {
-  execSync("python scripts/generateFaviconAndTiles.py", { stdio: "inherit" });
-} catch (e) {
-  console.warn("⚠️ Favicon generator script skipped or failed:", e.message);
+// Only run favicon generator if explicitly requested (avoids missing Python/PIL errors in Node cloud environments)
+if (process.env.GENERATE_FAVICONS === "true") {
+  console.log("🎨 [Growvia Build]: Generating production favicons and shortcut tiles...");
+  try {
+    execSync("python scripts/generateFaviconAndTiles.py", { stdio: "inherit" });
+  } catch (e) {
+    console.warn("⚠️ Favicon generator script skipped or failed:", e.message);
+  }
 }
 
 if (fs.existsSync("backend/public")) {
-  console.log("📁 [Honesvia Build]: Syncing compiled assets to public/ and dist/...");
-  try {
-    fs.cpSync("backend/public", "public", { recursive: true, force: true });
-  } catch (e) {
-    console.warn("⚠️ [Honesvia Build]: Non-fatal notice copying to public/:", e.message);
-  }
+  console.log("📁 [Growvia Build]: Syncing compiled assets to dist/ for static hosts...");
   try {
     fs.cpSync("backend/public", "dist", { recursive: true, force: true });
   } catch (e) {
-    console.warn("⚠️ [Honesvia Build]: Non-fatal notice copying to dist/:", e.message);
+    console.warn("⚠️ [Growvia Build]: Non-fatal notice copying to dist/:", e.message);
   }
-  console.log("✅ [Honesvia Build]: Assets synced successfully. Ready for unified deployment!");
+  console.log("✅ [Growvia Build]: Assets built and synced successfully. Ready for deployment!");
 } else {
-  console.error("❌ [Honesvia Build Error]: backend/public was not created!");
+  console.error("❌ [Growvia Build Error]: backend/public was not created!");
   process.exit(1);
 }

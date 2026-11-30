@@ -32,13 +32,13 @@ const isProduction = process.env.NODE_ENV === "production";
 
 // 1. JWT_SECRET Validation
 if (!process.env.JWT_SECRET) {
-  if (isProduction) {
+  if (isProduction && !process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
     console.error("FATAL: JWT_SECRET environment variable is not set. Refusing to start in production without it.");
     process.exit(1);
   } else {
-    // In development only: generate a cryptographically random secret at runtime if .env is missing
+    // Generate a cryptographically random secret at runtime if missing (avoids crashing serverless cold starts)
     process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
-    console.warn("⚠️ [Dev Warning]: JWT_SECRET is not set in environment variables! Generated temporary runtime secret for development.");
+    console.warn("⚠️ [Security Warning]: JWT_SECRET is not set in environment variables! Using temporary runtime secret. Please set JWT_SECRET in production.");
   }
 }
 
@@ -85,8 +85,18 @@ const isOriginAllowed = (origin) => {
   try {
     const parsed = new URL(origin);
     const host = parsed.hostname;
-    // Allow any honesvia.com subdomain and render.com subdomains
-    if (host === "honesvia.com" || host.endsWith(".honesvia.com") || host.endsWith(".onrender.com")) {
+    // Allow custom domains, subdomains, and popular cloud deployment platforms
+    if (
+      host === "honesvia.com" ||
+      host.endsWith(".honesvia.com") ||
+      host.endsWith(".onrender.com") ||
+      host.endsWith(".vercel.app") ||
+      host.endsWith(".netlify.app") ||
+      host.endsWith(".up.railway.app") ||
+      host.endsWith(".pages.dev") ||
+      host.endsWith(".koyeb.app") ||
+      host.endsWith(".fly.dev")
+    ) {
       return true;
     }
   } catch {}
@@ -141,6 +151,7 @@ app.get(["/api/health", "/health"], async (req, res) => {
     service: "Honesvia API Backend",
     database: stateMap[dbState] || "unknown",
     hasMongoUri: Boolean(process.env.MONGO_URI),
+    hasJwtSecret: Boolean(process.env.JWT_SECRET),
     lastDbError: getLastConnectionError(),
     uptime: process.uptime(),
     timestamp: new Date().toISOString(),
@@ -208,9 +219,10 @@ app.all(["/api", "/api/*"], (req, res) => {
 const candidatePublicPaths = [
   path.resolve(__dirname, "../public"),
   path.resolve(process.cwd(), "backend/public"),
-  path.resolve(process.cwd(), "public"),
   path.resolve(__dirname, "../../frontend/dist"),
+  path.resolve(process.cwd(), "frontend/dist"),
   path.resolve(process.cwd(), "dist"),
+  path.resolve(process.cwd(), "public"),
 ];
 
 const staticServingPath = candidatePublicPaths.find((p) =>
@@ -382,8 +394,9 @@ const startServer = async () => {
     await connectDB();
     await seedInitialData();
 
-    server = app.listen(PORT, () => {
-      console.log(`🚀 [Honesvia Backend Server] running at http://localhost:${PORT}`);
+    const HOST = process.env.HOST || "0.0.0.0";
+    server = app.listen(PORT, HOST, () => {
+      console.log(`🚀 [Honesvia Backend Server] running at http://${HOST}:${PORT}`);
     });
 
     server.on("error", async (err) => {

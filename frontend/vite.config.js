@@ -2,10 +2,16 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const defaultOutDir = fs.existsSync(path.resolve(__dirname, "../backend"))
+  ? path.resolve(__dirname, "../backend/public")
+  : "dist";
+const outDir = process.env.VITE_OUT_DIR || defaultOutDir;
 
 export default defineConfig({
   plugins: [
@@ -31,7 +37,7 @@ export default defineConfig({
     port: 3000,
   },
   build: {
-    outDir: path.resolve(__dirname, "../backend/public"),
+    outDir: outDir,
     emptyOutDir: true,
     sourcemap: false,
     chunkSizeWarningLimit: 600,

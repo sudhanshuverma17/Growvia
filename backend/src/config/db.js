@@ -9,9 +9,13 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 dotenv.config();
 
-try {
-  dns.setServers(["8.8.8.8", "1.1.1.1"]);
-} catch (e) {}
+// Configure DNS servers only if explicitly requested in environment variables
+// (Cloud platforms like Vercel, Railway, AWS Lambda provide their own internal DNS resolvers)
+if (process.env.FORCE_PUBLIC_DNS === "true") {
+  try {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  } catch (e) {}
+}
 
 // Disable Mongoose query buffering so operations fail fast if disconnected instead of hanging serverless functions
 mongoose.set("bufferCommands", false);
@@ -75,7 +79,29 @@ export const connectDB = async () => {
   } catch (error) {
     cachedPromise = null;
     lastConnectionError = error.message;
-    console.error(`\n❌ [MongoDB Connection Error]: ${error.message}`);
+
+    // If SRV DNS resolution failed on system resolver, attempt fallback to Google/Cloudflare DNS once
+    if (
+      (error.message?.includes("querySrv") || error.message?.includes("ENOTFOUND")) &&
+      process.env.FORCE_PUBLIC_DNS !== "true"
+    ) {
+      try {
+        console.warn("[MongoDB]: Native SRV DNS resolution failed. Retrying with public DNS fallback...");
+        dns.setServers(["8.8.8.8", "1.1.1.1"]);
+        const fallbackConn = await mongoose.connect(uri, {
+          serverSelectionTimeoutMS: 10000,
+          socketTimeoutMS: 45000,
+          maxPoolSize: 10,
+        });
+        lastConnectionError = null;
+        console.log("[MongoDB]: Connected successfully via fallback DNS.");
+        return fallbackConn;
+      } catch (fallbackErr) {
+        lastConnectionError = fallbackErr.message;
+      }
+    }
+
+    console.error(`\n❌ [MongoDB Connection Error]: ${lastConnectionError}`);
     return null;
   }
 };
