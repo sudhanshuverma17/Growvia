@@ -59,6 +59,20 @@ The repository includes root and backend `vercel.json` configurations pre-tuned 
 
 Growvia includes a `Procfile` and binds to `0.0.0.0:${PORT}` for container platforms:
 
+### On Voroa (getvoroa.com):
+1. Sign in to your [Voroa Dashboard](https://getvoroa.com).
+2. Click **New Web Service** and connect your **GitHub repository**.
+3. Configure Service Settings:
+   - **Environment / Runtime**: `Node.js` (Select Node 20)
+   - **Root Directory**: `./` (leave empty / default)
+   - **Build Command**: `npm run build`
+   - **Start Command**: `npm start`
+4. Add Environment Variables:
+   - `MONGO_URI` = your MongoDB connection string
+   - `JWT_SECRET` = your 32+ character secret
+   - `NODE_ENV` = `production`
+5. Click **Deploy**. Voroa will assign an `https://<your-app>.onvoroa.com` URL.
+
 ### On Railway:
 1. Create a **New Project** > **Deploy from GitHub repo**.
 2. Select your repository.

@@ -95,7 +95,9 @@ const isOriginAllowed = (origin) => {
       host.endsWith(".up.railway.app") ||
       host.endsWith(".pages.dev") ||
       host.endsWith(".koyeb.app") ||
-      host.endsWith(".fly.dev")
+      host.endsWith(".fly.dev") ||
+      host.endsWith(".onvoroa.com") ||
+      host.endsWith(".getvoroa.com")
     ) {
       return true;
     }
