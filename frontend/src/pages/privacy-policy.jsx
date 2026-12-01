@@ -146,11 +146,11 @@ export default function PrivacyPolicy() {
                     Questions about your data?
                   </div>
                   <a
-                    href="mailto:careerguidence99@gmail.com"
+                    href="mailto:honesvia@gmail.com"
                     className="inline-flex items-center gap-1.5 text-xs text-[#E5A855] hover:underline font-semibold mt-1"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    careerguidence99@gmail.com
+                    honesvia@gmail.com
                   </a>
                 </div>
               </div>
@@ -530,8 +530,8 @@ export default function PrivacyPolicy() {
 
                   <p className="text-xs sm:text-sm text-zinc-400 mt-4">
                     To exercise any of these statutory rights, please send an email request to our designated Grievance Officer at{" "}
-                    <a href="mailto:careerguidence99@gmail.com" className="text-[#E5A855] hover:underline font-semibold">
-                      careerguidence99@gmail.com
+                    <a href="mailto:honesvia@gmail.com" className="text-[#E5A855] hover:underline font-semibold">
+                      honesvia@gmail.com
                     </a>
                     . We will verify your identity and respond within thirty (30) business days.
                   </p>
@@ -636,8 +636,8 @@ export default function PrivacyPolicy() {
                     </div>
                     <div>
                       <span className="text-zinc-400">Official Grievance Email:</span>{" "}
-                      <a href="mailto:careerguidence99@gmail.com" className="text-[#E5A855] hover:underline font-semibold">
-                        careerguidence99@gmail.com
+                      <a href="mailto:honesvia@gmail.com" className="text-[#E5A855] hover:underline font-semibold">
+                        honesvia@gmail.com
                       </a>
                     </div>
                     <div>

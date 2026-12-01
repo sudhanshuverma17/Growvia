@@ -201,10 +201,10 @@ export function ContactSection({ id = "contact", isStandalonePage = false, class
                       For roadmap guidance & student queries
                     </div>
                     <a
-                      href="mailto:careerguidence99@gmail.com"
+                      href="mailto:honesvia@gmail.com"
                       className="text-sm font-semibold text-[#E5A869] hover:text-[#f8caa0] transition-colors inline-block mt-0.5"
                     >
-                      careerguidence99@gmail.com
+                      honesvia@gmail.com
                     </a>
                   </div>
                 </div>

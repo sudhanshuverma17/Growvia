@@ -149,11 +149,11 @@ export default function TermsAndConditions() {
                     Need legal clarification?
                   </div>
                   <a
-                    href="mailto:careerguidence99@gmail.com"
+                    href="mailto:honesvia@gmail.com"
                     className="inline-flex items-center gap-1.5 text-xs text-[#E5A855] hover:underline font-semibold mt-1"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    careerguidence99@gmail.com
+                    honesvia@gmail.com
                   </a>
                 </div>
               </div>
@@ -284,7 +284,7 @@ export default function TermsAndConditions() {
                       <strong>Prohibition of Account Sharing:</strong> Each account is licensed strictly for individual personal use. You may not sell, resell, transfer, lend, or share your account credentials with third parties or institutional cohorts.
                     </li>
                     <li>
-                      You must notify us immediately at <a href="mailto:careerguidence99@gmail.com" className="text-[#E5A855] underline">careerguidence99@gmail.com</a> if you discover or suspect any unauthorized access or breach of security.
+                      You must notify us immediately at <a href="mailto:honesvia@gmail.com" className="text-[#E5A855] underline">honesvia@gmail.com</a> if you discover or suspect any unauthorized access or breach of security.
                     </li>
                   </ul>
                 </div>
@@ -362,8 +362,8 @@ export default function TermsAndConditions() {
                     </ul>
                     <p>
                       To request a review for duplicate charges, please email{" "}
-                      <a href="mailto:careerguidence99@gmail.com" className="text-[#E5A855] underline font-semibold">
-                        careerguidence99@gmail.com
+                      <a href="mailto:honesvia@gmail.com" className="text-[#E5A855] underline font-semibold">
+                        honesvia@gmail.com
                       </a>{" "}
                       within forty-eight (48) hours of the transaction, providing your registered email address and Cashfree transaction reference.
                     </p>
@@ -590,8 +590,8 @@ export default function TermsAndConditions() {
                     </div>
                     <div>
                       <span className="text-zinc-400">Contact Email:</span>{" "}
-                      <a href="mailto:careerguidence99@gmail.com" className="text-[#E5A855] hover:underline font-semibold">
-                        careerguidence99@gmail.com
+                      <a href="mailto:honesvia@gmail.com" className="text-[#E5A855] hover:underline font-semibold">
+                        honesvia@gmail.com
                       </a>
                     </div>
                     <div>

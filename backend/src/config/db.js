@@ -9,9 +9,12 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 dotenv.config();
 
-// Configure DNS servers only if explicitly requested in environment variables
-// (Cloud platforms like Vercel, Railway, AWS Lambda provide their own internal DNS resolvers)
-if (process.env.FORCE_PUBLIC_DNS === "true") {
+// On Windows local development, home/ISP router DNS frequently stalls on mongodb+srv TXT/SRV lookups.
+// Cloud platforms (Linux containers / serverless VPCs) use native DNS first unless FORCE_PUBLIC_DNS="true".
+if (
+  process.env.FORCE_PUBLIC_DNS === "true" ||
+  (process.platform === "win32" && process.env.FORCE_NATIVE_DNS !== "true")
+) {
   try {
     dns.setServers(["8.8.8.8", "1.1.1.1"]);
   } catch (e) {}
@@ -52,13 +55,28 @@ export const connectDB = async () => {
     return null;
   }
 
-  try {
-    const connectOptions = {
-      serverSelectionTimeoutMS: 10000,
-      socketTimeoutMS: 45000,
-      maxPoolSize: 10,
-    };
+  const connectOptions = {
+    serverSelectionTimeoutMS: 10000,
+    socketTimeoutMS: 45000,
+    maxPoolSize: 10,
+  };
 
+  // Fast DNS health check for mongodb+srv:// URIs so stalled TXT/SRV resolvers fall back in 2s instead of 25s+
+  if (uri.startsWith("mongodb+srv://") && process.env.FORCE_PUBLIC_DNS !== "true" && process.platform !== "win32") {
+    try {
+      const srvHost = new URL(uri.replace("mongodb+srv://", "https://")).hostname;
+      await Promise.race([
+        dns.promises.resolveTxt(srvHost),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("DNS_PRECHECK_TIMEOUT")), 2000)),
+      ]);
+    } catch {
+      try {
+        dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      } catch {}
+    }
+  }
+
+  try {
     cachedPromise = mongoose.connect(uri, connectOptions);
 
     const conn = await cachedPromise;
@@ -80,19 +98,13 @@ export const connectDB = async () => {
     cachedPromise = null;
     lastConnectionError = error.message;
 
-    // If SRV DNS resolution failed on system resolver, attempt fallback to Google/Cloudflare DNS once
-    if (
-      (error.message?.includes("querySrv") || error.message?.includes("ENOTFOUND")) &&
-      process.env.FORCE_PUBLIC_DNS !== "true"
-    ) {
+    // If SRV/TXT DNS resolution failed on system resolver, attempt fallback to Google/Cloudflare DNS once
+    const isDnsError = /querySrv|queryTxt|ENOTFOUND|ETIMEOUT|EREFUSED|ESERVFAIL/i.test(error.message || "");
+    if (isDnsError && process.env.FORCE_PUBLIC_DNS !== "true") {
       try {
-        console.warn("[MongoDB]: Native SRV DNS resolution failed. Retrying with public DNS fallback...");
+        console.warn("[MongoDB]: Native DNS resolution failed. Retrying with public DNS fallback...");
         dns.setServers(["8.8.8.8", "1.1.1.1"]);
-        const fallbackConn = await mongoose.connect(uri, {
-          serverSelectionTimeoutMS: 10000,
-          socketTimeoutMS: 45000,
-          maxPoolSize: 10,
-        });
+        const fallbackConn = await mongoose.connect(uri, connectOptions);
         lastConnectionError = null;
         console.log("[MongoDB]: Connected successfully via fallback DNS.");
         return fallbackConn;
